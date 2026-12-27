@@ -17,11 +17,13 @@ import { Route as InvitesTokenRouteImport } from './routes/invites.$token'
 import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
 import { Route as AppProfileRouteImport } from './routes/app.profile'
 import { Route as AppClubsIndexRouteImport } from './routes/app.clubs.index'
+import { Route as AppResearchersResearcherIdRouteImport } from './routes/app.researchers.$researcherId'
 import { Route as AppProfilesUserIdRouteImport } from './routes/app.profiles.$userId'
 import { Route as AppPersonalPapersPersonalPaperIdRouteImport } from './routes/app.personal-papers.$personalPaperId'
 import { Route as AppPapersScheduleIdRouteImport } from './routes/app.papers.$scheduleId'
 import { Route as AppClubsNewRouteImport } from './routes/app.clubs.new'
 import { Route as AppClubsClubIdRouteImport } from './routes/app.clubs.$clubId'
+import { Route as AppArxivSplatRouteImport } from './routes/app.arxiv.$'
 import { Route as AppClubsClubIdIndexRouteImport } from './routes/app.clubs.$clubId.index'
 import { Route as AppClubsClubIdMembersRouteImport } from './routes/app.clubs.$clubId.members'
 import { Route as AppClubsClubIdScheduleIndexRouteImport } from './routes/app.clubs.$clubId.schedule.index'
@@ -67,6 +69,12 @@ const AppClubsIndexRoute = AppClubsIndexRouteImport.update({
   path: '/clubs/',
   getParentRoute: () => AppRoute,
 } as any)
+const AppResearchersResearcherIdRoute =
+  AppResearchersResearcherIdRouteImport.update({
+    id: '/researchers/$researcherId',
+    path: '/researchers/$researcherId',
+    getParentRoute: () => AppRoute,
+  } as any)
 const AppProfilesUserIdRoute = AppProfilesUserIdRouteImport.update({
   id: '/profiles/$userId',
   path: '/profiles/$userId',
@@ -91,6 +99,11 @@ const AppClubsNewRoute = AppClubsNewRouteImport.update({
 const AppClubsClubIdRoute = AppClubsClubIdRouteImport.update({
   id: '/clubs/$clubId',
   path: '/clubs/$clubId',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppArxivSplatRoute = AppArxivSplatRouteImport.update({
+  id: '/arxiv/$',
+  path: '/arxiv/$',
   getParentRoute: () => AppRoute,
 } as any)
 const AppClubsClubIdIndexRoute = AppClubsClubIdIndexRouteImport.update({
@@ -124,11 +137,13 @@ export interface FileRoutesByFullPath {
   '/auth/callback': typeof AuthCallbackRoute
   '/invites/$token': typeof InvitesTokenRoute
   '/app/': typeof AppIndexRoute
+  '/app/arxiv/$': typeof AppArxivSplatRoute
   '/app/clubs/$clubId': typeof AppClubsClubIdRouteWithChildren
   '/app/clubs/new': typeof AppClubsNewRoute
   '/app/papers/$scheduleId': typeof AppPapersScheduleIdRoute
   '/app/personal-papers/$personalPaperId': typeof AppPersonalPapersPersonalPaperIdRoute
   '/app/profiles/$userId': typeof AppProfilesUserIdRoute
+  '/app/researchers/$researcherId': typeof AppResearchersResearcherIdRoute
   '/app/clubs/': typeof AppClubsIndexRoute
   '/app/clubs/$clubId/members': typeof AppClubsClubIdMembersRoute
   '/app/clubs/$clubId/': typeof AppClubsClubIdIndexRoute
@@ -142,10 +157,12 @@ export interface FileRoutesByTo {
   '/auth/callback': typeof AuthCallbackRoute
   '/invites/$token': typeof InvitesTokenRoute
   '/app': typeof AppIndexRoute
+  '/app/arxiv/$': typeof AppArxivSplatRoute
   '/app/clubs/new': typeof AppClubsNewRoute
   '/app/papers/$scheduleId': typeof AppPapersScheduleIdRoute
   '/app/personal-papers/$personalPaperId': typeof AppPersonalPapersPersonalPaperIdRoute
   '/app/profiles/$userId': typeof AppProfilesUserIdRoute
+  '/app/researchers/$researcherId': typeof AppResearchersResearcherIdRoute
   '/app/clubs': typeof AppClubsIndexRoute
   '/app/clubs/$clubId/members': typeof AppClubsClubIdMembersRoute
   '/app/clubs/$clubId': typeof AppClubsClubIdIndexRoute
@@ -161,11 +178,13 @@ export interface FileRoutesById {
   '/auth/callback': typeof AuthCallbackRoute
   '/invites/$token': typeof InvitesTokenRoute
   '/app/': typeof AppIndexRoute
+  '/app/arxiv/$': typeof AppArxivSplatRoute
   '/app/clubs/$clubId': typeof AppClubsClubIdRouteWithChildren
   '/app/clubs/new': typeof AppClubsNewRoute
   '/app/papers/$scheduleId': typeof AppPapersScheduleIdRoute
   '/app/personal-papers/$personalPaperId': typeof AppPersonalPapersPersonalPaperIdRoute
   '/app/profiles/$userId': typeof AppProfilesUserIdRoute
+  '/app/researchers/$researcherId': typeof AppResearchersResearcherIdRoute
   '/app/clubs/': typeof AppClubsIndexRoute
   '/app/clubs/$clubId/members': typeof AppClubsClubIdMembersRoute
   '/app/clubs/$clubId/': typeof AppClubsClubIdIndexRoute
@@ -182,11 +201,13 @@ export interface FileRouteTypes {
     | '/auth/callback'
     | '/invites/$token'
     | '/app/'
+    | '/app/arxiv/$'
     | '/app/clubs/$clubId'
     | '/app/clubs/new'
     | '/app/papers/$scheduleId'
     | '/app/personal-papers/$personalPaperId'
     | '/app/profiles/$userId'
+    | '/app/researchers/$researcherId'
     | '/app/clubs/'
     | '/app/clubs/$clubId/members'
     | '/app/clubs/$clubId/'
@@ -200,10 +221,12 @@ export interface FileRouteTypes {
     | '/auth/callback'
     | '/invites/$token'
     | '/app'
+    | '/app/arxiv/$'
     | '/app/clubs/new'
     | '/app/papers/$scheduleId'
     | '/app/personal-papers/$personalPaperId'
     | '/app/profiles/$userId'
+    | '/app/researchers/$researcherId'
     | '/app/clubs'
     | '/app/clubs/$clubId/members'
     | '/app/clubs/$clubId'
@@ -218,11 +241,13 @@ export interface FileRouteTypes {
     | '/auth/callback'
     | '/invites/$token'
     | '/app/'
+    | '/app/arxiv/$'
     | '/app/clubs/$clubId'
     | '/app/clubs/new'
     | '/app/papers/$scheduleId'
     | '/app/personal-papers/$personalPaperId'
     | '/app/profiles/$userId'
+    | '/app/researchers/$researcherId'
     | '/app/clubs/'
     | '/app/clubs/$clubId/members'
     | '/app/clubs/$clubId/'
@@ -296,6 +321,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppClubsIndexRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/researchers/$researcherId': {
+      id: '/app/researchers/$researcherId'
+      path: '/researchers/$researcherId'
+      fullPath: '/app/researchers/$researcherId'
+      preLoaderRoute: typeof AppResearchersResearcherIdRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/profiles/$userId': {
       id: '/app/profiles/$userId'
       path: '/profiles/$userId'
@@ -329,6 +361,13 @@ declare module '@tanstack/react-router' {
       path: '/clubs/$clubId'
       fullPath: '/app/clubs/$clubId'
       preLoaderRoute: typeof AppClubsClubIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/arxiv/$': {
+      id: '/app/arxiv/$'
+      path: '/arxiv/$'
+      fullPath: '/app/arxiv/$'
+      preLoaderRoute: typeof AppArxivSplatRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/clubs/$clubId/': {
@@ -383,22 +422,26 @@ const AppClubsClubIdRouteWithChildren = AppClubsClubIdRoute._addFileChildren(
 interface AppRouteChildren {
   AppProfileRoute: typeof AppProfileRoute
   AppIndexRoute: typeof AppIndexRoute
+  AppArxivSplatRoute: typeof AppArxivSplatRoute
   AppClubsClubIdRoute: typeof AppClubsClubIdRouteWithChildren
   AppClubsNewRoute: typeof AppClubsNewRoute
   AppPapersScheduleIdRoute: typeof AppPapersScheduleIdRoute
   AppPersonalPapersPersonalPaperIdRoute: typeof AppPersonalPapersPersonalPaperIdRoute
   AppProfilesUserIdRoute: typeof AppProfilesUserIdRoute
+  AppResearchersResearcherIdRoute: typeof AppResearchersResearcherIdRoute
   AppClubsIndexRoute: typeof AppClubsIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppProfileRoute: AppProfileRoute,
   AppIndexRoute: AppIndexRoute,
+  AppArxivSplatRoute: AppArxivSplatRoute,
   AppClubsClubIdRoute: AppClubsClubIdRouteWithChildren,
   AppClubsNewRoute: AppClubsNewRoute,
   AppPapersScheduleIdRoute: AppPapersScheduleIdRoute,
   AppPersonalPapersPersonalPaperIdRoute: AppPersonalPapersPersonalPaperIdRoute,
   AppProfilesUserIdRoute: AppProfilesUserIdRoute,
+  AppResearchersResearcherIdRoute: AppResearchersResearcherIdRoute,
   AppClubsIndexRoute: AppClubsIndexRoute,
 }
 

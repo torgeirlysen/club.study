@@ -15,6 +15,7 @@ import { profileOverviewQueryOptions } from "@/features/profile/queries";
 import type { PaperStatus } from "@/features/schedule/api";
 import { formatOptionalDateLabel } from "@/lib/dates/week";
 import { normalizeEmbeddablePdfUrl, normalizeHttpUrl } from "@/lib/http-url";
+import { PaperTalks } from "@/features/talks/PaperTalks";
 import { queryKeys } from "@/lib/queryKeys";
 import { toUserMessage } from "@/lib/user-facing-error";
 
@@ -162,6 +163,8 @@ export function PersonalPaperPage({
           />
         </div>
       ) : null}
+
+      <PaperTalks arxivId={paper.arxiv_id} />
 
       {showPdf && embeddedPdfUrl ? (
         <PaperReader

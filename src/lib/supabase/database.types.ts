@@ -34,6 +34,57 @@ export type Database = {
   }
   public: {
     Tables: {
+      arxiv_feed: {
+        Row: {
+          abstract: string | null
+          arxiv_id: string
+          author_ids: Json
+          authors: Json
+          categories: string[]
+          latest_talk: string | null
+          listed_count: number
+          recorded_count: number
+          search: unknown
+          search_text: string
+          submission_order: number
+          synced_at: string
+          talk_count: number | null
+          title: string
+        }
+        Insert: {
+          abstract?: string | null
+          arxiv_id: string
+          author_ids: Json
+          authors: Json
+          categories: string[]
+          latest_talk?: string | null
+          listed_count: number
+          recorded_count: number
+          search?: never
+          search_text: string
+          submission_order: number
+          synced_at?: string
+          talk_count?: never
+          title: string
+        }
+        Update: {
+          abstract?: string | null
+          arxiv_id?: string
+          author_ids?: Json
+          authors?: Json
+          categories?: string[]
+          latest_talk?: string | null
+          listed_count?: number
+          recorded_count?: number
+          search?: never
+          search_text?: string
+          submission_order?: number
+          synced_at?: string
+          talk_count?: never
+          title?: string
+        }
+        Relationships: []
+      }
       club_email_notifications: {
         Row: {
           attempts: number
@@ -538,6 +589,50 @@ export type Database = {
           },
         ]
       }
+      paper_talks: {
+        Row: {
+          arxiv_id: string
+          basis: string
+          id: string
+          recording_url: string | null
+          speaker: string
+          synced_at: string
+          talk_date: string | null
+          talk_url: string
+          title: string
+        }
+        Insert: {
+          arxiv_id: string
+          basis: string
+          id: string
+          recording_url?: string | null
+          speaker: string
+          synced_at?: string
+          talk_date?: string | null
+          talk_url: string
+          title: string
+        }
+        Update: {
+          arxiv_id?: string
+          basis?: string
+          id?: string
+          recording_url?: string | null
+          speaker?: string
+          synced_at?: string
+          talk_date?: string | null
+          talk_url?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "paper_talks_arxiv_id_fkey"
+            columns: ["arxiv_id"]
+            isOneToOne: false
+            referencedRelation: "arxiv_feed"
+            referencedColumns: ["arxiv_id"]
+          },
+        ]
+      }
       papers: {
         Row: {
           abstract: string | null
@@ -763,6 +858,71 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      researcher_claims: {
+        Row: {
+          arxiv_ids: string[]
+          orcid: string
+          researcher_id: string
+          user_id: string
+          verified_at: string
+        }
+        Insert: {
+          arxiv_ids: string[]
+          orcid: string
+          researcher_id: string
+          user_id: string
+          verified_at?: string
+        }
+        Update: {
+          arxiv_ids?: string[]
+          orcid?: string
+          researcher_id?: string
+          user_id?: string
+          verified_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "researcher_claims_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      researchers: {
+        Row: {
+          id: string
+          name: string
+          other_talks: Json
+          paper_count: number
+          papers: Json
+          presented_count: number
+          recorded_count: number
+          synced_at: string
+        }
+        Insert: {
+          id: string
+          name: string
+          other_talks: Json
+          paper_count: number
+          papers: Json
+          presented_count: number
+          recorded_count: number
+          synced_at?: string
+        }
+        Update: {
+          id?: string
+          name?: string
+          other_talks?: Json
+          paper_count?: number
+          papers?: Json
+          presented_count?: number
+          recorded_count?: number
+          synced_at?: string
+        }
+        Relationships: []
       }
       schedule_paper_statuses: {
         Row: {

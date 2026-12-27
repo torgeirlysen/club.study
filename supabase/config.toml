@@ -148,6 +148,10 @@ max_indexes = 5
 # function verifies the user access token with Auth before doing any work.
 verify_jwt = false
 
+[functions.claim-researcher]
+# As for arxiv-lookup: the function verifies the user access token with Auth.
+verify_jwt = false
+
 [functions.club-email-notifications]
 # This endpoint is called only by Supabase Cron. It authenticates every request
 # with a separate high-entropy secret before accessing service-role RPCs.
@@ -179,8 +183,9 @@ refresh_token_reuse_interval = 10
 enable_signup = true
 # Allow/disallow anonymous sign-ins to your project.
 enable_anonymous_sign_ins = false
-# Allow/disallow testing manual linking of accounts
-enable_manual_linking = false
+# Allow/disallow testing manual linking of accounts. Needed to add an ORCID iD
+# to an account that signs in with Google.
+enable_manual_linking = true
 # Passwords shorter than this value will be rejected as weak. Minimum 6, recommended 8 or more.
 minimum_password_length = 6
 # Passwords that do not meet the following requirements will be rejected as weak. Supported values

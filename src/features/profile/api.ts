@@ -185,7 +185,7 @@ export async function getProfileMemberships(userId: string) {
 }
 
 export async function addPersonalArxivPaper(
-  metadata: ArxivMetadata,
+  metadata: Pick<ArxivMetadata, "arxiv_id">,
   deadline: string | null,
 ) {
   const { data, error } = await supabase.functions.invoke<{

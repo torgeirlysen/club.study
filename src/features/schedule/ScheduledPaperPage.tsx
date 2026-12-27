@@ -21,6 +21,7 @@ import {
 } from "@/features/schedule/api";
 import { PaperReader } from "@/features/annotations/PaperReader";
 import { CommentsPanel } from "@/features/comments/CommentsPanel";
+import { PaperTalks } from "@/features/talks/PaperTalks";
 import { queryKeys } from "@/lib/queryKeys";
 import { KatexText } from "@/components/katex-text";
 import { Button } from "@/components/ui/button";
@@ -252,6 +253,8 @@ export function ScheduledPaperPage({
           />
         </div>
       ) : null}
+
+      <PaperTalks arxivId={paper.arxiv_id} />
 
       {showPdf ? (
         embeddedPdfUrl ? (

@@ -2340,6 +2340,39 @@ select throws_like(
   'anonymous users cannot execute authenticated RPCs'
 );
 
+select throws_like(
+  $$ select * from public.paper_talks $$,
+  '%permission denied%',
+  'anonymous users cannot read paper talks'
+);
+
+reset role;
+set local role authenticated;
+select lives_ok(
+  $$ select * from public.paper_talks $$,
+  'signed-in users can read paper talks'
+);
+select lives_ok(
+  $$ select * from public.arxiv_feed $$,
+  'signed-in users can read the arXiv feed'
+);
+select lives_ok(
+  $$ select * from public.researchers $$,
+  'signed-in users can read researcher profiles'
+);
+select throws_like(
+  $$ insert into public.paper_talks (id, arxiv_id, title, speaker, talk_url, basis)
+     values ('x', '2001.00001', 'T', 'S', 'https://example.org', 'linked') $$,
+  '%permission denied%',
+  'signed-in users cannot write paper talks'
+);
+select throws_like(
+  $$ insert into public.researcher_claims (user_id, researcher_id, orcid, arxiv_ids)
+     values (auth.uid(), 'ana-pop', '0000-0000-0000-0000', '{2001.00001}') $$,
+  '%permission denied%',
+  'signed-in users cannot claim a researcher profile without the check'
+);
+
 reset role;
 select ok(
   not exists (

@@ -49,6 +49,21 @@ export const queryKeys = {
   comments: {
     list: (scheduleId: string) => ["comments", scheduleId] as const,
   },
+  talks: {
+    list: (arxivId: string) => ["talks", "paper", arxivId] as const,
+    paper: (arxivId: string) => ["talks", "arxiv-paper", arxivId] as const,
+    feed: (filters: {
+      search: string;
+      subject: string | null;
+      talks: string;
+    }) => ["talks", "feed", filters] as const,
+  },
+  researchers: {
+    detail: (researcherId: string) => ["researchers", researcherId] as const,
+    claims: (researcherId: string) =>
+      ["researchers", researcherId, "claims"] as const,
+    orcid: (userId: string) => ["researchers", "orcid", userId] as const,
+  },
   annotations: {
     list: (scheduleId: string, paperId: string) =>
       ["annotations", scheduleId, paperId] as const,

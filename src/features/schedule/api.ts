@@ -210,7 +210,7 @@ export async function lookupArxivMetadata(input: string) {
 export async function scheduleArxivPaper(values: {
   clubId: string;
   deadline: string | null;
-  metadata: ArxivMetadata;
+  metadata: Pick<ArxivMetadata, "arxiv_id">;
 }) {
   const { data, error } = await supabase.functions.invoke<{
     schedule_id: string;
