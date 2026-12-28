@@ -593,6 +593,7 @@ export type Database = {
         Row: {
           arxiv_id: string
           basis: string
+          event: string | null
           id: string
           recording_url: string | null
           speaker: string
@@ -604,6 +605,7 @@ export type Database = {
         Insert: {
           arxiv_id: string
           basis: string
+          event?: string | null
           id: string
           recording_url?: string | null
           speaker: string
@@ -615,6 +617,7 @@ export type Database = {
         Update: {
           arxiv_id?: string
           basis?: string
+          event?: string | null
           id?: string
           recording_url?: string | null
           speaker?: string

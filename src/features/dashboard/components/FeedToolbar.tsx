@@ -91,8 +91,8 @@ export function FeedToolbar({
           }}
           aria-label="Show"
         >
+          <ToggleGroupItem value="active">Active now</ToggleGroupItem>
           <ToggleGroupItem value="all">All</ToggleGroupItem>
-          <ToggleGroupItem value="talks">Talks</ToggleGroupItem>
           <ToggleGroupItem value="recorded">Recorded</ToggleGroupItem>
           <ToggleGroupItem value="clubs">Clubs</ToggleGroupItem>
         </ToggleGroup>

@@ -27,6 +27,7 @@ import { ResearcherPage } from "@/features/researchers/ResearcherPage";
 const talk = {
   title: "On X",
   speaker: "Ana Pop",
+  event: null,
   talk_date: "2026-05-06",
   talk_url: "https://example.org/talk",
   recording_url: null,
@@ -74,7 +75,7 @@ describe("ResearcherPage", () => {
 
   it("shows papers with and without talks, and talks without a paper", async () => {
     renderPage();
-    expect(await screen.findByText("1 listed talk")).toBeInTheDocument();
+    expect(await screen.findByText("Presented once")).toBeInTheDocument();
     expect(screen.getByText(/No talk found/)).toBeInTheDocument();
     expect(screen.getByText(/Talk by a coauthor/)).toBeInTheDocument();
     expect(screen.getByText("Unwritten work")).toBeInTheDocument();

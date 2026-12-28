@@ -26,10 +26,12 @@ export function ArxivFeed({
   filters,
   density,
   onSearch,
+  onShowAll,
 }: {
   filters: ArxivFeedFilters;
   density: FeedDensity;
   onSearch: (search: string) => void;
+  onShowAll: () => void;
 }) {
   const papers = useInfiniteQuery(arxivFeedQueryOptions(filters));
   const items = papers.data?.pages.flat() ?? [];
@@ -45,6 +47,20 @@ export function ArxivFeed({
 
   if (papers.isPending) {
     return <p className="text-sm text-muted-foreground">Loading papers...</p>;
+  }
+
+  if (items.length === 0 && filters.talks !== "any") {
+    // Most papers have no known talk, so a search here often misses.
+    return (
+      <div className="space-y-3">
+        <p className="text-sm text-muted-foreground">
+          No papers with a known talk match.
+        </p>
+        <Button type="button" variant="outline" onClick={onShowAll}>
+          Show all papers
+        </Button>
+      </div>
+    );
   }
 
   if (items.length === 0) {
@@ -130,9 +146,10 @@ function ArxivFeedItem({
         }
         abstract={paper.abstract}
       >
-        {counts ? (
+        {paper.paper_talks.length > 0 ? (
           <div className="relative space-y-3">
-            <p className="text-sm leading-6">{counts}</p>
+            {/* A talk that is only announced is listed but not counted. */}
+            <p className="text-sm leading-6">{counts || "Talk announced"}</p>
             {compact ? (
               <WatchLatest talks={paper.paper_talks} />
             ) : (

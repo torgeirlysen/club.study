@@ -51,6 +51,7 @@ function paper(id: string, values: object = {}) {
 }
 
 const onSearch = vi.fn();
+const onShowAll = vi.fn();
 
 function renderFeed(
   filters: Partial<ArxivFeedFilters> = {},
@@ -65,6 +66,7 @@ function renderFeed(
         filters={{ search: "", subject: null, talks: "any", ...filters }}
         density={density}
         onSearch={onSearch}
+        onShowAll={onShowAll}
       />
     </QueryClientProvider>,
   );
@@ -107,11 +109,18 @@ describe("ArxivFeed", () => {
   });
 
   it("puts the latest talk first when filtering by talks", async () => {
-    db.pages = [[paper("2612.00001", { recorded_count: 1, listed_count: 2 })]];
+    const talk = { title: "T", speaker: "S", event: null, talk_date: "2026-05-06", talk_url: "https://e.org/t", recording_url: null };
+    db.pages = [
+      [
+        paper("2612.00001", { recorded_count: 1, listed_count: 2, paper_talks: [talk] }),
+        paper("2612.00002", { paper_talks: [{ ...talk, talk_date: "2999-01-02" }] }),
+      ],
+    ];
     renderFeed({ talks: "recorded", subject: "math.NT" });
     expect(
-      await screen.findByText("1 recorded talk, 2 listed talks"),
+      await screen.findByText("Presented 3 times, 1 recorded"),
     ).toBeInTheDocument();
+    expect(screen.getByText("Talk announced")).toBeInTheDocument();
     expect(firstOrder()).toBe("latest_talk");
     expect(db.call).toHaveBeenCalledWith("gt", "recorded_count", 0);
     expect(db.call).toHaveBeenCalledWith("contains", "categories", ["math.NT"]);
@@ -163,6 +172,15 @@ describe("ArxivFeed", () => {
     expect(await screen.findByText("Paper 2512.00001")).toBeInTheDocument();
     expect(db.call).toHaveBeenCalledWith("range", 25, 49);
     expect(screen.queryByRole("button", { name: "Show more" })).toBeNull();
+  });
+
+  it("offers all papers when none with a talk match", async () => {
+    db.pages = [];
+    renderFeed({ talks: "given", search: "x" });
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Show all papers" }),
+    );
+    expect(onShowAll).toHaveBeenCalled();
   });
 
   it("shows empty and failed states", async () => {

@@ -10,7 +10,7 @@ export type PaperTalk = Database["public"]["Tables"]["paper_talks"]["Row"];
 /** What a talk row needs; researcher profiles store talks in this shape. */
 export type TalkRow = Pick<
   PaperTalk,
-  "title" | "speaker" | "talk_date" | "talk_url" | "recording_url"
+  "title" | "speaker" | "event" | "talk_date" | "talk_url" | "recording_url"
 >;
 
 export type ArxivAuthor = { name: string; id?: string };

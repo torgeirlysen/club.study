@@ -2,7 +2,7 @@ import type { PaperStatus } from "@/features/schedule/api";
 
 export type FeedDensity = "comfortable" | "compact";
 export type PastPaperFilter = "all" | "read" | "missed";
-export type FeedView = "all" | "talks" | "recorded" | "clubs";
+export type FeedView = "active" | "all" | "recorded" | "clubs";
 export type PastPaperState = Exclude<PastPaperFilter, "all">;
 
 export function normalizeFeedSearch(value: string) {

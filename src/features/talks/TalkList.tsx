@@ -43,7 +43,9 @@ export function TalkList({ talks }: { talks: TalkRow[] }) {
                   <KatexText text={talk.title} className="text-sm" />
                 )}
                 <p className="text-sm text-muted-foreground">
-                  {talk.speaker} · {formatTalkDate(talk.talk_date)}
+                  {[talk.speaker, talkDateLabel(talk), talk.event]
+                    .filter(Boolean)
+                    .join(" · ")}
                 </p>
                 {repeats.length > 0 ? <Repeats talks={repeats} /> : null}
               </div>
@@ -73,13 +75,14 @@ export function TalkList({ talks }: { talks: TalkRow[] }) {
 function Repeats({ talks }: { talks: TalkRow[] }) {
   return (
     <p className="text-sm text-muted-foreground">
-      Also given{" "}
+      Also:{" "}
       {talks.map((talk, index) => {
         const recordingUrl = safeUrl(talk.recording_url);
         const url = recordingUrl ?? safeUrl(talk.talk_url);
         const label =
-          (talk.talk_date ? formatTalkDate(talk.talk_date) : "on an unknown date") +
-          (recordingUrl ? " (recorded)" : "");
+          [talkDateLabel(talk), talk.event]
+            .filter(Boolean)
+            .join(", ") + (recordingUrl ? " (recorded)" : "");
 
         return (
           <Fragment key={index}>
@@ -101,6 +104,12 @@ function Repeats({ talks }: { talks: TalkRow[] }) {
       })}
     </p>
   );
+}
+
+function talkDateLabel({ talk_date }: TalkRow) {
+  const today = new Date().toISOString().slice(0, 10);
+  const label = formatTalkDate(talk_date);
+  return talk_date && talk_date > today ? `Upcoming, ${label}` : label;
 }
 
 /** The newest recording among sorted talks, for rows too small for a list. */

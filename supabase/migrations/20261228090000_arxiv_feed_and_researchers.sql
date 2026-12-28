@@ -53,6 +53,8 @@ create table public.paper_talks (
     references public.arxiv_feed (arxiv_id) on delete cascade,
   title text not null check (char_length(btrim(title)) between 1 and 1000),
   speaker text not null check (char_length(btrim(speaker)) between 1 and 300),
+  -- The seminar, conference or institute, when known.
+  event text check (char_length(btrim(event)) between 1 and 300),
   -- Some archives give only a year or month, so this is a partial ISO date.
   talk_date text check (talk_date ~ '^[0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?$'),
   talk_url text not null check (

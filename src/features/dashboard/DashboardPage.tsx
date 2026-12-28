@@ -17,16 +17,16 @@ const densityStorageKey = "club.study.feedDensity";
 const route = getRouteApi("/app/");
 
 const descriptions: Record<FeedView, string> = {
+  active:
+    "Papers people are presenting, latest talk first. Many talks are missing, and some matches may be wrong.",
   all: "New math papers on arXiv, with the talks their authors gave on them.",
-  talks:
-    "Papers their authors gave talks on, latest talk first. Many talks are missing, and some matches may be wrong.",
   recorded: "Papers with a recorded talk by an author, latest talk first.",
   clubs: "Upcoming papers across your reading clubs.",
 };
 
 export function DashboardPage() {
   // Filters live in the URL so that Back from a profile or paper keeps them.
-  const { view = "all", subject = null, q = "" } = route.useSearch();
+  const { view = "active", subject = null, q = "" } = route.useSearch();
   const navigate = route.useNavigate();
   const [search, setSearch] = useState(q);
   const deferredSearch = normalizeFeedSearch(useDeferredValue(search));
@@ -77,7 +77,7 @@ export function DashboardPage() {
             void navigate({
               search: (current) => ({
                 ...current,
-                view: next === "all" ? undefined : next,
+                view: next === "active" ? undefined : next,
               }),
             })
           }
@@ -111,10 +111,15 @@ export function DashboardPage() {
             search: deferredSearch,
             subject,
             talks:
-              view === "all" ? "any" : view === "talks" ? "given" : "recorded",
+              view === "all" ? "any" : view === "active" ? "given" : "recorded",
           }}
           density={density}
           onSearch={setSearch}
+          onShowAll={() =>
+            void navigate({
+              search: (current) => ({ ...current, view: "all" }),
+            })
+          }
         />
       )}
     </section>

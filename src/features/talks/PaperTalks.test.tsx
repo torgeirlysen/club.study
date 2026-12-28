@@ -32,6 +32,7 @@ function talk(id: string, values: Partial<PaperTalk> = {}): PaperTalk {
     arxiv_id: "2001.00001",
     title: `Talk ${id}`,
     speaker: "Ana Pop",
+    event: null,
     talk_date: "2026-05-06",
     talk_url: "https://example.org/talk",
     recording_url: null,
@@ -89,10 +90,11 @@ describe("PaperTalks", () => {
 
   it("shows a talk given several times once, with every date", async () => {
     result.data = [
-      talk("1", { title: "On X" }),
+      talk("1", { title: "On X", event: "Knot Seminar" }),
       talk("2", {
         title: "On x.",
         talk_date: "2025-03",
+        event: "Knot Days",
         recording_url: "https://example.org/video",
       }),
       talk("3", { title: "On X", talk_date: null, talk_url: "javascript:x" }),
@@ -104,13 +106,21 @@ describe("PaperTalks", () => {
     expect(items).toHaveLength(2);
     // The recorded occasion leads, so its Watch button stays visible.
     expect(items[0]).toHaveTextContent(
-      "Ana Pop · Mar 2025Also given May 6, 2026 · on an unknown date",
+      "Ana Pop · Mar 2025 · Knot DaysAlso: May 6, 2026, Knot Seminar · Date unknown",
     );
-    expect(screen.getByRole("link", { name: "May 6, 2026" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "May 6, 2026, Knot Seminar" })).toHaveAttribute(
       "href",
       "https://example.org/talk",
     );
     expect(items[1]).toHaveTextContent("Bo Li");
+  });
+
+  it("marks announced talks", async () => {
+    result.data = [talk("1", { talk_date: "2999-01-02" })];
+    renderTalks();
+    expect(await screen.findByRole("listitem")).toHaveTextContent(
+      "Upcoming, Jan 2, 2999",
+    );
   });
 
   it("renders nothing without talks, without an arXiv id, or on failure", async () => {

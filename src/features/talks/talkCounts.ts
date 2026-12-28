@@ -1,12 +1,13 @@
-/** "1 recorded talk, 2 listed talks", or "" when there are none. */
+/** "Presented 3 times, 1 recorded", or "" when no talk is known. */
 export function formatTalkCounts(recorded: number, listed: number) {
-  const parts = [
-    [recorded, "recorded"],
-    [listed, "listed"],
-  ] as const;
+  const total = recorded + listed;
+  if (total === 0) {
+    return "";
+  }
 
-  return parts
-    .filter(([count]) => count > 0)
-    .map(([count, kind]) => `${count} ${kind} ${count === 1 ? "talk" : "talks"}`)
-    .join(", ");
+  const times = total === 1 ? "once" : `${total} times`;
+  if (recorded === 0) {
+    return `Presented ${times}`;
+  }
+  return `Presented ${times}, ${recorded === total ? (total === 1 ? "recorded" : "all recorded") : `${recorded} recorded`}`;
 }
