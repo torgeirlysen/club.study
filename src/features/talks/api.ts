@@ -185,6 +185,21 @@ export function sortTalks<T extends TalkRow>(talks: T[]) {
   );
 }
 
+/** One entry per talk, however often it was given; the order is kept. */
+export function groupRepeatedTalks<T extends TalkRow>(talks: T[]) {
+  const groups = new Map<string, [T, ...T[]]>();
+  for (const talk of talks) {
+    const key = normalizeTalkSearch(`${talk.speaker} | ${talk.title}`);
+    const group = groups.get(key);
+    if (group) {
+      group.push(talk);
+    } else {
+      groups.set(key, [talk]);
+    }
+  }
+  return [...groups.values()];
+}
+
 export function formatTalkDate(value: string | null) {
   if (!value) {
     return "Date unknown";

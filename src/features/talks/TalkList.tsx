@@ -1,21 +1,26 @@
 import { PlayIcon } from "lucide-react";
-import { useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 
 import { KatexText } from "@/components/katex-text";
 import { Button } from "@/components/ui/button";
-import { formatTalkDate, type TalkRow } from "@/features/talks/api";
+import {
+  formatTalkDate,
+  groupRepeatedTalks,
+  type TalkRow,
+} from "@/features/talks/api";
 import { normalizeHttpUrl } from "@/lib/http-url";
 
 const COLLAPSED_COUNT = 3;
 
 export function TalkList({ talks }: { talks: TalkRow[] }) {
   const [showAll, setShowAll] = useState(false);
-  const visible = showAll ? talks : talks.slice(0, COLLAPSED_COUNT);
+  const groups = useMemo(() => groupRepeatedTalks(talks), [talks]);
+  const visible = showAll ? groups : groups.slice(0, COLLAPSED_COUNT);
 
   return (
     <>
       <ul className="divide-y rounded-md border">
-        {visible.map((talk, index) => {
+        {visible.map(([talk, ...repeats], index) => {
           const talkUrl = safeUrl(talk.talk_url);
           const recordingUrl = safeUrl(talk.recording_url);
 
@@ -40,6 +45,7 @@ export function TalkList({ talks }: { talks: TalkRow[] }) {
                 <p className="text-sm text-muted-foreground">
                   {talk.speaker} · {formatTalkDate(talk.talk_date)}
                 </p>
+                {repeats.length > 0 ? <Repeats talks={repeats} /> : null}
               </div>
               {recordingUrl ? (
                 <WatchButton url={recordingUrl} />
@@ -48,7 +54,7 @@ export function TalkList({ talks }: { talks: TalkRow[] }) {
           );
         })}
       </ul>
-      {talks.length > COLLAPSED_COUNT ? (
+      {groups.length > COLLAPSED_COUNT ? (
         <Button
           type="button"
           size="sm"
@@ -56,10 +62,44 @@ export function TalkList({ talks }: { talks: TalkRow[] }) {
           className="mt-2"
           onClick={() => setShowAll((current) => !current)}
         >
-          {showAll ? "Show fewer" : `Show all ${talks.length} talks`}
+          {showAll ? "Show fewer" : `Show all ${groups.length} talks`}
         </Button>
       ) : null}
     </>
+  );
+}
+
+/** The other times the same talk was given, each linked to its source. */
+function Repeats({ talks }: { talks: TalkRow[] }) {
+  return (
+    <p className="text-sm text-muted-foreground">
+      Also given{" "}
+      {talks.map((talk, index) => {
+        const recordingUrl = safeUrl(talk.recording_url);
+        const url = recordingUrl ?? safeUrl(talk.talk_url);
+        const label =
+          (talk.talk_date ? formatTalkDate(talk.talk_date) : "on an unknown date") +
+          (recordingUrl ? " (recorded)" : "");
+
+        return (
+          <Fragment key={index}>
+            {index > 0 ? " · " : null}
+            {url ? (
+              <a
+                href={url}
+                target="_blank"
+                rel="noreferrer"
+                className="hover:underline"
+              >
+                {label}
+              </a>
+            ) : (
+              label
+            )}
+          </Fragment>
+        );
+      })}
+    </p>
   );
 }
 

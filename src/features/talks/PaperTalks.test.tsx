@@ -87,6 +87,32 @@ describe("PaperTalks", () => {
     expect(screen.getAllByRole("listitem")).toHaveLength(4);
   });
 
+  it("shows a talk given several times once, with every date", async () => {
+    result.data = [
+      talk("1", { title: "On X" }),
+      talk("2", {
+        title: "On x.",
+        talk_date: "2025-03",
+        recording_url: "https://example.org/video",
+      }),
+      talk("3", { title: "On X", talk_date: null, talk_url: "javascript:x" }),
+      talk("4", { title: "On X", speaker: "Bo Li" }),
+    ];
+    renderTalks();
+
+    const items = await screen.findAllByRole("listitem");
+    expect(items).toHaveLength(2);
+    // The recorded occasion leads, so its Watch button stays visible.
+    expect(items[0]).toHaveTextContent(
+      "Ana Pop · Mar 2025Also given May 6, 2026 · on an unknown date",
+    );
+    expect(screen.getByRole("link", { name: "May 6, 2026" })).toHaveAttribute(
+      "href",
+      "https://example.org/talk",
+    );
+    expect(items[1]).toHaveTextContent("Bo Li");
+  });
+
   it("renders nothing without talks, without an arXiv id, or on failure", async () => {
     const { container } = renderTalks();
     await waitFor(() => expect(result.eq).toHaveBeenCalled());
